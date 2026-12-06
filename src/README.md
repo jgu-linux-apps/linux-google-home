@@ -4,7 +4,7 @@ A fast, lightweight Google Home companion for Ubuntu. Control your Google TV, Ne
 
 Part of a personal series of Ubuntu desktop apps (Linux iCloud Mail, Linux Apple Music Player, Linux iMessage, …).
 
-Current version: **0.1.15** (2026-12-06)
+Current version: **1.0.0** (2026-12-06)
 
 Created by: JGu  
 Supported by Claude
@@ -65,6 +65,8 @@ Supported by Claude
 - Optional notifications when a device starts playing something new.
 
 - Optional start at login, hidden in the tray.
+
+- Start-up screen (light or dark, following the system) when the app is opened from the menu.
 
 - Version, build date and credits (Created by: JGu, Supported by Claude) in the bottom-left corner of the window.
 
@@ -148,6 +150,10 @@ build-deb.sh           .deb packaging
 - The app runs on X11/XWayland so the panel can be placed under the tray.
 
 ## Version history
+
+### 1.0.0 — 2026-12-06
+
+- First stable release. It contains everything from 0.1.14 and 0.1.15: the start-up screen, the fix for the TV remote that vanished and froze the window, the fix for a Google TV shown as "off" after it was switched on, and freeze diagnostics in the log.
 
 ### 0.1.15 — 2026-12-06
 
