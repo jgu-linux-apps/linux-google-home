@@ -4,7 +4,7 @@ A fast, lightweight Google Home companion for Ubuntu. Control your Google TV, Ne
 
 Part of a personal series of Ubuntu desktop apps (Linux iCloud Mail, Linux Apple Music Player, Linux iMessage, …).
 
-Current version: **0.1.13** (2026-11-14)
+Current version: **0.1.14** (2026-12-06)
 
 Created by: JGu  
 Supported by Claude
@@ -148,6 +148,12 @@ build-deb.sh           .deb packaging
 - The app runs on X11/XWayland so the panel can be placed under the tray.
 
 ## Version history
+
+### 0.1.14 — 2026-12-06
+
+- Fix: opening the TV remote could make it vanish at once and freeze the window (the remote button was hidden while its popover was opening).
+- Fix: a Google TV that was off when the app started stayed shown as "off" after it was switched on. A power reading from the remote now expires, and Refresh (manual and every 2 minutes) does a short read-only check of the TV again; it sends no keys.
+- Freeze diagnostics: the log records each start, and if the window stops responding for 20 s the app writes where it is stuck to the log (`kill -USR1 <pid>` does the same on demand).
 
 ### 0.1.13 — 2026-11-14
 

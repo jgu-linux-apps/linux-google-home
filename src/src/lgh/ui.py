@@ -271,8 +271,13 @@ class DeviceCard(Gtk.Box):
 
         # tv / remote
         self.tv_row.set_visible(d.has_remote)
-        self.power_b.set_visible(remote_ok)
-        self.remote_b.set_visible(remote_ok)
+        # "connecting" happens every time the remote popover opens (on-demand mode).
+        # Hiding the MenuButton while its popover is open makes the popover vanish
+        # and leaves GTK's input grab behind, which froze the whole window.
+        remote_usable = remote_ok or d.atv_state == "connecting"
+        pop_open = self.remote_b.get_popover().get_visible()
+        self.power_b.set_visible(remote_usable)
+        self.remote_b.set_visible(remote_usable or pop_open)
         self.pair_b.set_visible(d.atv_state == "unpaired")
         if d.atv_state == "pairing":
             self.remote_status.set_text(_("remote_connecting"))

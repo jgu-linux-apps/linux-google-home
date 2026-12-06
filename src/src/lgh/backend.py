@@ -29,6 +29,7 @@ LOG = logging.getLogger("lgh.backend")
 
 ATV_SERVICE = "_androidtvremote2._tcp.local."
 MEDIA_NS = "urn:x-cast:com.google.cast.media"
+ATV_ON_TTL = 150  # seconds a power reading from the remote stays trusted after hang-up
 
 # Android package -> friendly name (used for Google TV "current app")
 ATV_APP_NAMES = {
@@ -98,6 +99,7 @@ class Device:
         self._atv_closing = False
         self._atv_watch = None
         self.atv_on: bool | None = None
+        self._atv_on_ts = 0.0  # when atv_on was last read from the TV
         self.atv_app: str | None = None
         self.atv_volume: dict | None = None
         self.atv_host: str | None = None
@@ -168,12 +170,19 @@ class Device:
         return False
 
     @property
+    def atv_on_fresh(self) -> bool:
+        return time.time() - self._atv_on_ts < ATV_ON_TTL
+
+    @property
     def is_paused(self) -> bool:
         return self.player_state == "PAUSED"
 
     @property
     def is_standby(self) -> bool:
-        if self.atv_on is False:
+        # A power reading from the remote is trusted only while the remote is connected
+        # or the reading is recent; on-demand mode hangs up, so an old "off" must not
+        # stick forever once the TV is switched on.
+        if self.atv_on is False and (self.atv_state == "connected" or self.atv_on_fresh):
             return True
         cs = self.cast_status
         return bool(cs and cs.is_stand_by and not cs.app_id)
@@ -409,6 +418,7 @@ class Backend:
 
         def is_on(v):
             dev.atv_on = v
+            dev._atv_on_ts = time.time()
             self._emit(dev)
 
         def app(v):
@@ -464,6 +474,7 @@ class Backend:
             return
         dev.atv_state = "connected"
         dev.atv_on = dev.atv.is_on
+        dev._atv_on_ts = time.time()
         dev.atv_app = dev.atv.current_app
         dev.atv_volume = dict(dev.atv.volume_info) if dev.atv.volume_info else None
         if self._persistent:
@@ -638,6 +649,11 @@ class Backend:
                 self._bg(dev.cast.media_controller.update_status)
             elif dev.atv_state == "error" and dev.atv is not None and self._persistent:
                 asyncio.run_coroutine_threadsafe(self._atv_connect(dev), self._loop)
+            if (not self._persistent and dev.atv is not None and dev.atv_state in ("idle", "error")
+                    and not dev.atv_on_fresh):
+                # on-demand: a short read-only probe (power + current app), the same one
+                # done at startup; it sends no keys and hangs up again by itself
+                asyncio.run_coroutine_threadsafe(self._atv_connect(dev, probe=True), self._loop)
             self._emit(dev)
 
     def playing_devices(self) -> list[Device]:

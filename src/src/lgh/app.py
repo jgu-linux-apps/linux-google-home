@@ -265,6 +265,54 @@ class App(Gtk.Application):
         dlg.destroy()
 
 
+def _start_hang_watchdog():
+    """Freeze diagnostics: if the GTK main loop stops answering for STALL seconds,
+    write the stack of every thread to the log (once per stall). `kill -USR1 <pid>`
+    dumps the stacks on demand."""
+    import faulthandler
+    import signal
+    import threading
+    import time
+
+    log_path = os.path.join(GLib.get_user_cache_dir(), SLUG, "app.log")
+    try:
+        trace = open(log_path, "a", buffering=1)
+    except OSError:
+        return
+    try:
+        faulthandler.register(signal.SIGUSR1, file=trace, all_threads=True)
+    except (AttributeError, ValueError, OSError):
+        pass
+    beat = [time.monotonic()]
+
+    def tick():
+        beat[0] = time.monotonic()
+        return True
+
+    GLib.timeout_add_seconds(2, tick)
+    STALL = 20
+
+    def watch():
+        reported = False
+        while True:
+            time.sleep(5)
+            stalled = time.monotonic() - beat[0]
+            if stalled > STALL and not reported:
+                reported = True
+                logging.getLogger("lgh").warning("main loop not responding for %.0f s, thread stacks follow", stalled)
+                try:
+                    trace.flush()
+                    faulthandler.dump_traceback(file=trace, all_threads=True)
+                    trace.flush()
+                except Exception:
+                    pass
+            elif stalled <= STALL and reported:
+                reported = False
+                logging.getLogger("lgh").warning("main loop responsive again")
+
+    threading.Thread(target=watch, daemon=True, name="lgh-watchdog").start()
+
+
 def main():
     logging.basicConfig(level=os.environ.get("LGH_LOG", "WARNING"),
                         format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -287,6 +335,8 @@ def main():
     if "--version" in sys.argv[1:]:
         print(f"{APP_NAME} {VERSION} ({BUILD_DATE})")
         return 0
+    logging.getLogger("lgh").info("start %s %s (pid %d)", APP_NAME, VERSION, os.getpid())
+    _start_hang_watchdog()
     app = App()
     rc = app.run(sys.argv)
     sys.stdout.flush()
