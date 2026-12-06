@@ -8,7 +8,7 @@ rm -rf build && mkdir -p $R/DEBIAN $R/usr/lib/$PKG $R/usr/bin $R/usr/share/$PKG/
   $R/usr/share/applications $R/usr/share/icons/hicolor/scalable/apps $R/usr/share/doc/$PKG
 cp -r src/main.py src/lgh src/vendor $R/usr/lib/$PKG/
 find $R -name __pycache__ -prune -exec rm -rf {} +
-cp src/icons/light.svg src/icons/dark.svg $R/usr/share/$PKG/icons/
+cp src/icons/light.svg src/icons/dark.svg src/icons/splash-light.png src/icons/splash-dark.png $R/usr/share/$PKG/icons/
 cp src/icons/light.svg $R/usr/share/icons/hicolor/scalable/apps/$PKG.svg
 for s in 48 128 256; do mkdir -p $R/usr/share/icons/hicolor/${s}x${s}/apps; rsvg-convert -w $s src/icons/light.svg -o $R/usr/share/icons/hicolor/${s}x${s}/apps/$PKG.png; done
 cat > $R/usr/bin/$PKG <<'S'

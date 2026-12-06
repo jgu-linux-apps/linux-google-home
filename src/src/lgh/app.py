@@ -149,8 +149,38 @@ class App(Gtk.Application):
     def do_activate(self):
         if self._hidden_start:
             self._hidden_start = False
+            self._splash_done = True  # autostart into the tray: no splash
             return
+        if not getattr(self, "_splash_done", False):
+            self._splash_done = True
+            if self._show_splash():
+                return
         self.show_window()
+
+    def _show_splash(self) -> bool:
+        """First launch from the menu: show the start-up screen while devices are
+        discovered, then the main window. Returns False when there is no splash image."""
+        from .splash import Splash, splash_image
+        dark = bool(self.theme and self.theme.dark)
+        if not os.path.exists(splash_image(dark)):
+            return False
+        try:
+            splash = Splash(self, dark)
+        except GLib.Error:
+            return False
+        splash.show()
+        steps = [0.35, 0.6, 0.85, 1.0]
+
+        def tick():
+            if steps:
+                splash.step(steps.pop(0))
+                return True
+            self.show_window()
+            splash.destroy()
+            return False
+
+        GLib.timeout_add(450, tick)
+        return True
 
     def show_window(self):
         # The tray menu comes over D-Bus, so there is no input event and no timestamp. present()

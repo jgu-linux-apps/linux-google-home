@@ -4,7 +4,7 @@ A fast, lightweight Google Home companion for Ubuntu. Control your Google TV, Ne
 
 Part of a personal series of Ubuntu desktop apps (Linux iCloud Mail, Linux Apple Music Player, Linux iMessage, …).
 
-Current version: **0.1.14** (2026-12-06)
+Current version: **0.1.15** (2026-12-06)
 
 Created by: JGu  
 Supported by Claude
@@ -148,6 +148,10 @@ build-deb.sh           .deb packaging
 - The app runs on X11/XWayland so the panel can be placed under the tray.
 
 ## Version history
+
+### 0.1.15 — 2026-12-06
+
+- New start-up screen in the series style (smart home with TV, speaker, light, plug and the Ubuntu laptop), light and dark to follow the system. It is shown when the app is opened from the menu, not when it starts hidden in the tray.
 
 ### 0.1.14 — 2026-12-06
 
